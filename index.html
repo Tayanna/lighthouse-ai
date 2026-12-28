@@ -48,6 +48,7 @@ h3{font:600 24px/1.1 Poppins;color:var(--white)}
 .pm{flex:none;width:48px;height:48px;border-radius:12px;background:#3938a2;display:grid;place-items:center}
 .pm svg{width:16px;height:16px;transition:transform .45s var(--ease)}
 [aria-expanded=true]>.pm svg{transform:rotate(45deg)}
+.faq .pm svg{clip-path:inset(0)}.faq .pm svg{transition:transform .45s var(--ease),clip-path .3s}.faq [aria-expanded=true]>.pm svg{transform:rotate(180deg);clip-path:inset(41% 0)}
 .fold{display:grid;grid-template-rows:0fr;transition:grid-template-rows .45s var(--ease)}
 .fold>div{overflow:hidden;visibility:hidden;transition:visibility .45s}
 .open>.fold{grid-template-rows:1fr}
@@ -269,7 +270,9 @@ footer.wrap{margin-top:220px;padding-bottom:28px}
 .toast{position:fixed;left:50%;bottom:28px;translate:-50% 24px;opacity:0;visibility:hidden;z-index:80;background:var(--white);color:var(--ink);font-weight:500;padding:14px 22px;border-radius:12px;box-shadow:0 14px 50px rgba(0,0,20,.5);transition:.35s var(--ease);max-width:calc(100vw - 32px);width:max-content;text-align:center}
 .toast.on{opacity:1;visibility:visible;translate:-50% 0}
 
-.js .rv{opacity:0;transform:translateY(34px);transition:opacity .8s var(--ease),transform .9s var(--ease)}
+.js .rv{opacity:0;transform:translateY(44px);transition:opacity .9s var(--ease) var(--d,0ms),transform 1s var(--ease) var(--d,0ms)}
+.js .orbs.rv,.js .ctrl.rv{transform:none}
+.js .hero h1,.js .hero .lead,.js .hero .est{opacity:0;transform:translateY(30px);transition:opacity .9s var(--ease),transform 1s var(--ease)}.js .hero .lead{transition-delay:.15s}.js .hero .est{transition-delay:.3s}.js .hero.ready :is(h1,.lead,.est){opacity:1;transform:none}
 .js .rv.in{opacity:1;transform:none}
 .js .orb.rv{transform:scale(.82) rotate(-8deg)}
 .js .orb.rv.in{transform:none}
@@ -419,10 +422,25 @@ footer.wrap{margin-top:220px;padding-bottom:28px}
  .end{flex-wrap:wrap;margin-top:44px}
  .end .by{order:3;width:100%;text-align:center;border-top:0}
 }
+
+/* desktop numbers taken from the layout */
+.ft li a,.ft li button,.news label,.ft p{font-weight:500}
+.tabs button{font-weight:500;letter-spacing:-.03em}.end button,.end a{font-weight:500;letter-spacing:-.02em}
+@media(min-width:1101px){
+ .top .btn{min-height:52px;padding:14px 27px}.acts .btn.solid{padding:14px 31px}
+ .lead{max-width:584px}
+ .orbit .btn{min-height:52px;padding:14px 23px}
+ .pop button>span:first-child{max-width:212px;text-wrap:wrap}
+ .plan .btn{min-height:52px;border-radius:10px;padding:14px 24px}
+ .aud{margin-top:220px}.sec.features,.sec{padding-top:250px}
+ .price{margin-top:250px}
+ .ft h4{color:#a5a5cf;letter-spacing:-.02em;line-height:26px;margin-bottom:16px}.ft li{line-height:26px}.ft li a,.ft li button{padding:0;line-height:26px;letter-spacing:-.02em}.ft li+li{margin-top:12px}
+ .news .btn{min-height:47px;padding:14px 24px}.news{margin-top:77px}
+}
 @media(prefers-reduced-motion:reduce){
  html{scroll-behavior:auto}
  *,*:before,*:after{animation:none!important;transition-duration:.01ms!important;transition-delay:0s!important}
- .js .rv{opacity:1;transform:none!important}
+ .js .rv,.js .hero :is(h1,.lead,.est){opacity:1;transform:none!important}
 }
 </style>
 </head>
@@ -710,16 +728,16 @@ mq.addEventListener('change',syncBento);syncBento();
 // audience carousel
 const orbs=$$('.orbit'),pops=$$('.pops'),dots=$$('.dots button');let cur=0,turn=0;
 const go=n=>{cur=(n+3)%3;turn+=180;
-  orbs.forEach((o,i)=>{const d=(i-cur+3)%3;o.dataset.pos=d===2?-1:d;$('.btn',o).tabIndex=d?-1:0;if(!d)$('img',o).style.transform=`rotate(${turn}deg)`});
+  orbs.forEach((o,i)=>{const d=(i-cur+3)%3;o.dataset.pos=d===2?1:-d;$('.btn',o).tabIndex=d?-1:0;if(!d)$('img',o).style.transform=`rotate(${turn}deg)`});
   pops.forEach((p,i)=>p.classList.toggle('on',i===cur));
   dots.forEach((d,i)=>d.setAttribute('aria-current',i===cur))};
 orbs.forEach((o,i)=>o.addEventListener('click',()=>i!==cur&&go(i)));
 dots.forEach((d,i)=>d.onclick=()=>go(i));
-$('.prev').onclick=()=>go(cur-1);$('.next').onclick=()=>go(cur+1);
+$('.prev').onclick=()=>go(cur+1);$('.next').onclick=()=>go(cur-1);
 $$('[data-aud]').forEach(a=>a.addEventListener('click',()=>go(+a.dataset.aud)));
 let sx=null,sy;const st=$('.orbs');
 st.addEventListener('touchstart',e=>{sx=e.touches[0].clientX;sy=e.touches[0].clientY},{passive:true});
-st.addEventListener('touchend',e=>{if(sx===null)return;const dx=e.changedTouches[0].clientX-sx,dy=e.changedTouches[0].clientY-sy;if(Math.abs(dx)>40&&Math.abs(dx)>Math.abs(dy))go(cur+(dx<0?1:-1));sx=null});
+st.addEventListener('touchend',e=>{if(sx===null)return;const dx=e.changedTouches[0].clientX-sx,dy=e.changedTouches[0].clientY-sy;if(Math.abs(dx)>40&&Math.abs(dx)>Math.abs(dy))go(cur+(dx<0?-1:1));sx=null});
 turn=-180;go(0);
 
 // faq tabs
@@ -740,8 +758,13 @@ $$('.est input').forEach(i=>i.oninput=()=>{i.classList.remove('bad');i.removeAtt
 $('.news form').addEventListener('submit',e=>{e.preventDefault();e.target.reset();toast('This is a demo site, so your email was not saved.')});
 
 // reveal
-const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{rootMargin:'0px 0px -8% 0px'});
-$$('.rv').forEach(e=>io.observe(e));
+// blocks appear one after another while the page scrolls
+const reveal=(sel,step=90)=>{$$(sel).forEach(e=>{if(e.classList.contains('rv')||e.closest('.rv'))return;const sib=[...e.parentElement.children].filter(x=>x.matches(sel));e.classList.add('rv');e.style.setProperty('--d',Math.min(sib.indexOf(e),5)*step+'ms')})};
+const show=e=>{if(e.classList.contains('in'))return;e.classList.add('in');io.unobserve(e);if(e.classList.contains('rv'))setTimeout(()=>{e.classList.remove('rv','in');e.style.removeProperty('--d')},1900)};
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting||e.boundingClientRect.top<0)show(e.target)}),{rootMargin:'0px 0px -11% 0px',threshold:.01});
+const atEnd=()=>{if(innerHeight+scrollY>=document.documentElement.scrollHeight-30)$$('.rv').forEach(show)};addEventListener('scroll',atEnd,{passive:true});
+reveal('h2,.intro .row p,.bento .item,.feat .card,.part .card,.plan,.about .card,.tabs,.faq .acc>div,.cmp tr,.ft>*,.end>*,.aud h2,.orbs,.ctrl');
+$$('.rv').forEach(e=>io.observe(e));atEnd();requestAnimationFrame(()=>requestAnimationFrame(()=>$('.hero').classList.add('ready')));
 
 // scroll: header, active link, steps
 const steps=$$('.step'),rail=$('.rail'),links=$$('.nav [data-s]'),secs=links.map(a=>$(a.getAttribute('href')||'#solutions'));let q=false;
